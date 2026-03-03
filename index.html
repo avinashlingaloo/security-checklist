@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Posture Assessment</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #fafaf9;
+  --white: #ffffff;
+  --surface: #f5f5f4;
+  --border: #e7e5e4;
+  --border-light: #f0eeec;
+  --text: #1c1917;
+  --text-mid: #44403c;
+  --text-dim: #78716c;
+  --text-light: #a8a29e;
+  --accent: #0c4a6e;
+  --accent-light: #e0f2fe;
+  --green: #15803d;
+  --green-bg: #dcfce7;
+  --green-border: #86efac;
+  --yellow: #a16207;
+  --yellow-bg: #fef9c3;
+  --yellow-border: #fde047;
+  --red: #b91c1c;
+  --red-bg: #fee2e2;
+  --red-border: #fca5a5;
+  --score-ring: conic-gradient(var(--accent) 0%, var(--accent) var(--score-pct), var(--border) var(--score-pct), var(--border) 100%);
+}
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ─── Header ─── */
+.page-header {
+  background: var(--accent);
+  color: #fff;
+  padding: 32px 40px;
+}
+.page-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.page-header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.page-header .subtitle {
+  font-size: 14px;
+  opacity: 0.75;
+  font-weight: 400;
+}
+.page-header .stack-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.stack-tag {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* ─── Layout ─── */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 40px 60px;
+}
+
+/* ─── Stack Configurator ─── */
+.stack-config {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+.stack-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.stack-config h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.stack-config .hint {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+.config-toggle-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 14px;
+  color: var(--text-mid);
+  transition: all 0.15s;
+}
+.config-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Presets */
+.presets-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.preset-btn {
+  font-family: inherit;
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text-mid);
+  transition: all 0.15s;
+}
+.preset-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Stack category rows */
+.stack-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.stack-cat-group h3 {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.stack-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stack-option {
+  font-family: inherit;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text-mid);
+  transition: all 0.15s;
+}
+.stack-option:hover { border-color: var(--accent); }
+.stack-option.selected { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+/* Custom tech input */
+.custom-tech-row {
+  margin-top: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.custom-tech-input {
+  font-family: inherit;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  outline: none;
+  flex: 1;
+  max-width: 260px;
+}
+.custom-tech-input:focus { border-color: var(--accent); }
+.custom-tech-add {
+  font-family: inherit;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.custom-tech-add:hover { background: #0a3d5c; }
+
+.stack-config-collapsed .stack-config-body { display: none; }
+.stack-config-collapsed .config-toggle-btn::after { content: ' \25BC'; }
+.stack-config:not(.stack-config-collapsed) .config-toggle-btn::after { content: ' \25B2'; }
+
+/* ─── Score overview ─── */
+.overview {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 28px;
+  margin-bottom: 36px;
+  align-items: start;
+}
+.score-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  position: sticky;
+  top: 20px;
+}
+.score-ring-wrap {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--score-ring);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  position: relative;
+}
+.score-ring-inner {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-number {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.score-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.score-grade {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 12px;
+  padding: 4px 16px;
+  border-radius: 20px;
+  display: inline-block;
+}
+.score-summary {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 14px;
+  line-height: 1.6;
+}
+
+.overview-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.category-summary-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 80px;
+  gap: 14px;
+  align-items: center;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.category-summary-row:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.cat-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.cat-name .cat-icon { margin-right: 6px; }
+.progress-track {
+  height: 8px;
+  background: var(--surface);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease, background 0.3s ease;
+}
+.cat-status {
+  text-align: right;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ─── Categories detail ─── */
+.categories { display: flex; flex-direction: column; gap: 20px; }
+.category-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.category-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.category-header:hover { background: var(--surface); }
+.category-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.category-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.category-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.category-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.category-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.cat-score-pill {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.expand-arrow {
+  font-size: 12px;
+  color: var(--text-light);
+  transition: transform 0.25s ease;
+}
+.category-card.open .expand-arrow { transform: rotate(180deg); }
+
+.category-body {
+  display: none;
+  padding: 0 24px 24px;
+  border-top: 1px solid var(--border-light);
+}
+.category-card.open .category-body { display: block; }
+.category-body-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  padding: 16px 0;
+  line-height: 1.6;
+}
+
+/* ─── Controls grid ─── */
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 700px) { .controls-grid { grid-template-columns: 1fr; } }
+.control-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.control-item:hover {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.control-item.active {
+  background: var(--green-bg);
+  border-color: var(--green-border);
+}
+.control-check {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  font-size: 12px;
+  color: transparent;
+  margin-top: 1px;
+}
+.control-item.active .control-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.control-info { flex: 1; min-width: 0; }
+.control-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.control-desc {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+.control-effort {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 4px;
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.effort-quick { background: var(--green-bg); color: var(--green); }
+.effort-sprint { background: var(--yellow-bg); color: var(--yellow); }
+.effort-project { background: var(--red-bg); color: var(--red); }
+.mitre-ref {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* ─── Action items ─── */
+.actions-section {
+  margin-top: 36px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+.actions-section h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+.actions-subtitle {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+}
+.action-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.action-group-label:first-of-type { margin-top: 0; }
+.action-group-label .ag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.action-list { display: flex; flex-direction: column; gap: 6px; }
+.action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.action-item .action-cat {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-light);
+  white-space: nowrap;
+  margin-top: 2px;
+  min-width: 90px;
+}
+
+.no-actions {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-light);
+  font-size: 13px;
+}
+.no-actions .na-icon { font-size: 28px; margin-bottom: 8px; }
+
+/* ─── Export ─── */
+.export-bar {
+  margin-top: 24px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.export-btn {
+  font-family: inherit;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--text);
+}
+.export-btn:hover { border-color: var(--accent); color: var(--accent); }
+.export-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.export-btn.primary:hover { background: #0a3d5c; }
+.export-btn.copied { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+@media (max-width: 800px) {
+  .overview { grid-template-columns: 1fr; }
+  .score-card { position: static; }
+  .container { padding: 20px; }
+  .page-header { padding: 24px 20px; }
+  .category-summary-row { grid-template-columns: 1fr 1fr; }
+  .cat-name { grid-column: 1 / -1; }
+  .stack-categories { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <h1>Security Posture Assessment</h1>
+    <div class="subtitle">Interactive security coverage mapper for any development team</div>
+    <div class="stack-tags" id="headerStackTags"></div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Stack Configurator -->
+  <div class="stack-config" id="stackConfig">
+    <div class="stack-config-header">
+      <h2>Configure Your Stack</h2>
+      <button class="config-toggle-btn" id="configToggle">Collapse</button>
+    </div>
+    <div class="hint">Select the technologies your team uses. Controls and guidance will adapt to your stack. Pick a preset to get started quickly.</div>
+    <div class="stack-config-body">
+      <div class="presets-row" id="presetsRow"></div>
+      <div class="stack-categories" id="stackCategoriesEl"></div>
+      <div class="custom-tech-row">
+        <input type="text" class="custom-tech-input" id="customTechInput" placeholder="Add custom technology (e.g. Supabase, Vercel)">
+        <button class="custom-tech-add" id="customTechAdd">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overview">
+    <div class="score-card" id="scoreCard">
+      <div class="score-ring-wrap" id="scoreRing">
+        <div class="score-ring-inner">
+          <div class="score-number" id="scoreNumber">0</div>
+          <div class="score-label">Security Score</div>
+        </div>
+      </div>
+      <div class="score-grade" id="scoreGrade"></div>
+      <div class="score-summary" id="scoreSummary"></div>
+    </div>
+    <div class="overview-right" id="overviewRight"></div>
+  </div>
+
+  <div class="categories" id="categoriesContainer"></div>
+
+  <div class="actions-section">
+    <h2>Recommended Actions</h2>
+    <div class="actions-subtitle">Prioritised by risk reduction and implementation effort — based on your unchecked controls</div>
+    <div id="actionsContainer"></div>
+  </div>
+
+  <div class="export-bar">
+    <button class="export-btn" id="exportPromptBtn">Copy as Prompt</button>
+    <button class="export-btn primary" id="exportSummaryBtn">Copy Executive Summary</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STACK CONFIGURATION — Technologies & Presets
+   ═══════════════════════════════════════════════════ */
+
+const STACK_CATEGORIES = [
+  {
+    id: 'frontend',
+    label: 'Frontend / Mobile',
+    options: ['React Native', 'React', 'Next.js', 'Vue', 'Nuxt', 'Angular', 'Flutter', 'Swift/iOS', 'Kotlin/Android', 'Svelte', 'Expo']
+  },
+  {
+    id: 'backend',
+    label: 'Backend / API',
+    options: ['NestJS', 'Express', 'Fastify', 'Django', 'Flask', 'FastAPI', 'Rails', 'Spring Boot', 'Laravel', 'ASP.NET', 'Go', 'Hono']
+  },
+  {
+    id: 'database',
+    label: 'Database',
+    options: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'DynamoDB', 'Firestore', 'Supabase', 'PlanetScale', 'SQL Server', 'SQLite']
+  },
+  {
+    id: 'cloud',
+    label: 'Cloud / Hosting',
+    options: ['AWS', 'Azure', 'GCP', 'Vercel', 'Netlify', 'Railway', 'Render', 'DigitalOcean', 'Heroku', 'Fly.io', 'Cloudflare']
+  },
+  {
+    id: 'cicd',
+    label: 'CI/CD & DevOps',
+    options: ['GitHub Actions', 'GitLab CI', 'CircleCI', 'Jenkins', 'Bitbucket Pipelines', 'Azure DevOps', 'EAS Build', 'Docker', 'Kubernetes', 'Terraform']
+  }
+];
+
+const PRESETS = [
+  { id: 'mern', label: 'MERN Stack', techs: ['React', 'Express', 'MongoDB', 'AWS', 'GitHub Actions'] },
+  { id: 'next-vercel', label: 'Next.js + Vercel', techs: ['Next.js', 'React', 'PostgreSQL', 'Vercel', 'GitHub Actions'] },
+  { id: 'rn-expo', label: 'React Native + Expo', techs: ['React Native', 'Expo', 'NestJS', 'PostgreSQL', 'Redis', 'AWS', 'GitHub Actions', 'EAS Build'] },
+  { id: 'django-aws', label: 'Django + AWS', techs: ['React', 'Django', 'PostgreSQL', 'Redis', 'AWS', 'GitHub Actions', 'Docker'] },
+  { id: 'vue-laravel', label: 'Vue + Laravel', techs: ['Vue', 'Laravel', 'MySQL', 'AWS', 'GitHub Actions', 'Docker'] },
+  { id: 'angular-dotnet', label: 'Angular + .NET', techs: ['Angular', 'ASP.NET', 'SQL Server', 'Azure', 'Azure DevOps'] },
+  { id: 'flutter-firebase', label: 'Flutter + Firebase', techs: ['Flutter', 'Firestore', 'GCP', 'GitHub Actions'] },
+  { id: 'agency', label: 'Tillamook Agency', techs: ['React Native', 'Expo', 'NestJS', 'PostgreSQL', 'Redis', 'Azure', 'AWS', 'GitHub Actions', 'EAS Build'] },
+];
+
+/* ═══════════════════════════════════════════════════
+   SECURITY CONTROLS — Generic + Stack-Specific
+   Each control has:
+     - generic name/desc (always shown)
+     - stackVariants: { techName: { name?, desc? } }
+       If the user's stack includes techName, the variant
+       overrides the generic text
+   ═══════════════════════════════════════════════════ */
+
+const CATEGORIES = [
+  {
+    id: 'data',
+    name: 'Client Data Protection',
+    icon: '\uD83D\uDD12',
+    iconBg: '#dbeafe',
+    desc: 'How you store, transmit, and control access to data',
+    longDesc: 'These controls protect data at rest and in transit across your database, cache, API, and client applications.',
+    controls: [
+      {
+        id: 'enc-transit', effort: 'quick', mitre: ['T1557','T1040'], weight: 3,
+        name: 'HTTPS/TLS everywhere',
+        desc: 'All API traffic encrypted in transit — no plain HTTP endpoints',
+        stackVariants: {}
+      },
+      {
+        id: 'enc-rest', effort: 'quick', mitre: ['T1005','T1565'], weight: 3,
+        name: 'Database encryption at rest',
+        desc: 'Data encrypted on disk using managed encryption or application-level encryption',
+        stackVariants: {
+          'PostgreSQL': { desc: 'PostgreSQL data encrypted on disk (use managed encryption from your cloud provider)' },
+          'MongoDB': { desc: 'MongoDB encryption at rest enabled (Atlas automatic or WiredTiger encryption)' },
+          'MySQL': { desc: 'MySQL InnoDB tablespace encryption enabled for data at rest' },
+          'DynamoDB': { desc: 'DynamoDB encryption at rest enabled (AWS managed keys or CMK)' },
+          'Firestore': { desc: 'Firestore data encrypted at rest by default (Google-managed)' },
+          'SQL Server': { desc: 'SQL Server Transparent Data Encryption (TDE) enabled' },
+          'Supabase': { desc: 'Supabase PostgreSQL encryption at rest enabled via underlying cloud provider' },
+        }
+      },
+      {
+        id: 'enc-secrets', effort: 'sprint', mitre: ['T1552','T1003'], weight: 4,
+        name: 'Secrets in vault, not code',
+        desc: 'API keys and credentials stored in a secrets manager, not in .env files or source code',
+        stackVariants: {
+          'AWS': { desc: 'Credentials in AWS Secrets Manager or Parameter Store, not .env files' },
+          'Azure': { desc: 'Credentials in Azure Key Vault, not .env files or app settings in plain text' },
+          'GCP': { desc: 'Credentials in Google Secret Manager, not .env files' },
+          'Vercel': { desc: 'Secrets in Vercel environment variables (encrypted), not committed to repo' },
+          'Railway': { desc: 'Secrets in Railway environment variables, not committed to repo' },
+        }
+      },
+      {
+        id: 'data-classify', effort: 'sprint', mitre: ['T1005','T1530'], weight: 2,
+        name: 'Data classification policy',
+        desc: 'PII, credentials, and business data labelled and handled differently',
+        stackVariants: {}
+      },
+      {
+        id: 'backup-tested', effort: 'sprint', mitre: ['T1485','T1486','T1490'], weight: 4,
+        name: 'Automated backups with tested restores',
+        desc: 'Database backups run daily with periodic restore verification',
+        stackVariants: {
+          'PostgreSQL': { desc: 'PostgreSQL backups run daily (pg_dump or managed snapshots) with periodic restore tests' },
+          'MongoDB': { desc: 'MongoDB backups via Atlas continuous backup or mongodump with tested restores' },
+          'MySQL': { desc: 'MySQL backups via mysqldump or managed snapshots with periodic restore verification' },
+          'DynamoDB': { desc: 'DynamoDB point-in-time recovery enabled with periodic restore tests' },
+          'Firestore': { desc: 'Firestore scheduled exports to Cloud Storage with restore testing' },
+          'SQL Server': { desc: 'SQL Server automated backups with DBCC CHECKDB and periodic restore drills' },
+        }
+      },
+      {
+        id: 'secure-storage', effort: 'sprint', mitre: ['T1555','T1539'], weight: 3,
+        name: 'Secure client-side storage',
+        desc: 'Sensitive data (tokens, credentials) stored in platform-secure storage, not plain local storage',
+        stackVariants: {
+          'React Native': { desc: 'App uses Keychain (iOS) / Keystore (Android) for tokens, not AsyncStorage for sensitive data' },
+          'Expo': { desc: 'App uses expo-secure-store for tokens, not AsyncStorage for sensitive data' },
+          'Flutter': { desc: 'App uses flutter_secure_storage for tokens, not SharedPreferences for sensitive data' },
+          'Swift/iOS': { desc: 'App uses Keychain Services for tokens and credentials' },
+          'Kotlin/Android': { desc: 'App uses Android Keystore for tokens and EncryptedSharedPreferences' },
+          'React': { desc: 'Auth tokens in httpOnly cookies, not localStorage or sessionStorage' },
+          'Next.js': { desc: 'Auth tokens in httpOnly cookies, not localStorage — use next-auth or similar' },
+          'Vue': { desc: 'Auth tokens in httpOnly cookies, not localStorage or sessionStorage' },
+          'Angular': { desc: 'Auth tokens in httpOnly cookies with HttpInterceptor for automatic attachment' },
+        }
+      },
+    ]
+  },
+  {
+    id: 'auth',
+    name: 'Authentication & Access',
+    icon: '\uD83D\uDDDD\uFE0F',
+    iconBg: '#f3e8ff',
+    desc: 'How you verify identity and control who can access what',
+    longDesc: 'Your API authenticates users, your cloud consoles need admin access, and your client apps manage sessions. These controls ensure only the right people get in.',
+    controls: [
+      {
+        id: 'mfa-cloud', effort: 'quick', mitre: ['T1078','T1110'], weight: 5,
+        name: 'MFA on all cloud consoles',
+        desc: 'Cloud provider consoles require multi-factor authentication for every user',
+        stackVariants: {
+          'AWS': { desc: 'AWS Console requires MFA for all IAM users and root account' },
+          'Azure': { desc: 'Azure Portal requires MFA via Conditional Access for all users' },
+          'GCP': { desc: 'Google Cloud Console requires 2-Step Verification for all users' },
+          'Vercel': { desc: 'Vercel team members have MFA enabled on their accounts' },
+        }
+      },
+      {
+        id: 'mfa-scm', effort: 'quick', mitre: ['T1078','T1195'], weight: 4,
+        name: 'MFA on source control',
+        desc: 'All developers have MFA enabled on their source control accounts',
+        stackVariants: {
+          'GitHub Actions': { name: 'MFA on GitHub org', desc: 'All developers have MFA enabled on GitHub accounts' },
+          'GitLab CI': { name: 'MFA on GitLab', desc: 'All developers have MFA enabled on GitLab accounts' },
+          'Bitbucket Pipelines': { name: 'MFA on Bitbucket', desc: 'All developers have MFA enabled on Atlassian accounts' },
+          'Azure DevOps': { name: 'MFA on Azure DevOps', desc: 'All developers have MFA via Azure AD Conditional Access' },
+        }
+      },
+      {
+        id: 'jwt-secure', effort: 'sprint', mitre: ['T1550','T1539'], weight: 3,
+        name: 'Token best practices',
+        desc: 'Short-lived access tokens, refresh token rotation, secure storage',
+        stackVariants: {
+          'NestJS': { desc: 'Short-lived JWTs, refresh token rotation, httpOnly cookie or secure mobile storage' },
+          'Express': { desc: 'Short-lived JWTs via jsonwebtoken, refresh rotation, httpOnly cookies' },
+          'Django': { desc: 'Django REST framework SimpleJWT with short-lived tokens and rotation' },
+          'FastAPI': { desc: 'Short-lived JWTs via python-jose, refresh rotation, secure httpOnly cookies' },
+          'Laravel': { desc: 'Laravel Sanctum or Passport with short-lived tokens and proper revocation' },
+          'Rails': { desc: 'JWT or session-based auth with short-lived tokens and secure cookie settings' },
+          'ASP.NET': { desc: 'ASP.NET Identity with short-lived JWTs, refresh token rotation, and DPAPI protection' },
+          'Next.js': { desc: 'NextAuth.js with short-lived sessions, CSRF protection, and httpOnly cookies' },
+        }
+      },
+      {
+        id: 'rbac', effort: 'sprint', mitre: ['T1078','T1098'], weight: 4,
+        name: 'Role-based access control',
+        desc: 'Cloud IAM uses least-privilege roles, not admin-for-everyone',
+        stackVariants: {
+          'AWS': { desc: 'AWS IAM policies follow least-privilege — no wildcard (*) permissions in production' },
+          'Azure': { desc: 'Azure RBAC with custom roles — no Owner/Contributor on production resources' },
+          'GCP': { desc: 'GCP IAM with custom roles — no Editor/Owner on production projects' },
+        }
+      },
+      {
+        id: 'pwd-policy', effort: 'quick', mitre: ['T1110','T1078'], weight: 2,
+        name: 'Password policy enforced',
+        desc: 'Minimum complexity, breach-check (HaveIBeenPwned), no reuse',
+        stackVariants: {}
+      },
+      {
+        id: 'session-mgmt', effort: 'sprint', mitre: ['T1550','T1563'], weight: 2,
+        name: 'Session management',
+        desc: 'Idle timeout, concurrent session limits, forced re-auth for sensitive actions',
+        stackVariants: {}
+      },
+    ]
+  },
+  {
+    id: 'appsec',
+    name: 'Application Security',
+    icon: '\uD83D\uDEE1\uFE0F',
+    iconBg: '#dcfce7',
+    desc: 'Security of the code you ship — apps and APIs',
+    longDesc: 'Your client applications and API are the attack surface users interact with. These controls prevent code-level vulnerabilities from reaching production.',
+    controls: [
+      {
+        id: 'input-validation', effort: 'sprint', mitre: ['T1190','T1059'], weight: 4,
+        name: 'Input validation on API',
+        desc: 'All API endpoints validate and reject malformed input before it reaches business logic',
+        stackVariants: {
+          'NestJS': { desc: 'Zod or class-validator on all NestJS endpoints — reject malformed input at the controller' },
+          'Express': { desc: 'Joi, Zod, or express-validator on all routes — reject malformed input in middleware' },
+          'Fastify': { desc: 'Fastify JSON Schema validation on all routes — reject malformed input automatically' },
+          'Django': { desc: 'Django REST framework serializers validate all input — reject at the serializer layer' },
+          'FastAPI': { desc: 'Pydantic models validate all endpoints — reject malformed input automatically' },
+          'Laravel': { desc: 'Laravel Form Requests validate all input — reject at the controller layer' },
+          'Rails': { desc: 'Strong parameters + model validations on all endpoints' },
+          'ASP.NET': { desc: 'Data annotations and FluentValidation on all API models' },
+          'Go': { desc: 'Struct validation (go-playground/validator) on all handler input' },
+        }
+      },
+      {
+        id: 'sql-injection', effort: 'quick', mitre: ['T1190'], weight: 4,
+        name: 'Parameterised queries only',
+        desc: 'ORM or parameterised queries for all database access — no raw user input in queries',
+        stackVariants: {
+          'PostgreSQL': { desc: 'Prisma/TypeORM/Sequelize handles parameterisation — no raw SQL with user input' },
+          'MongoDB': { desc: 'Mongoose or MongoDB driver with sanitized queries — no $where or user-input in operators' },
+          'MySQL': { desc: 'ORM (Sequelize/TypeORM/Prisma) handles parameterisation — no raw SQL with user input' },
+          'Django': { desc: 'Django ORM handles parameterisation — no raw() queries with user input' },
+          'Laravel': { desc: 'Eloquent ORM handles parameterisation — no DB::raw() with user input' },
+          'Rails': { desc: 'ActiveRecord handles parameterisation — no raw SQL interpolation with user input' },
+          'SQL Server': { desc: 'Entity Framework or Dapper with parameterised queries — no string concatenation' },
+        }
+      },
+      {
+        id: 'rate-limiting', effort: 'quick', mitre: ['T1110','T1499'], weight: 3,
+        name: 'Rate limiting on auth endpoints',
+        desc: 'Login, registration, and password reset endpoints have per-IP rate limits',
+        stackVariants: {
+          'NestJS': { desc: '@nestjs/throttler on auth endpoints with per-IP limits' },
+          'Express': { desc: 'express-rate-limit on auth routes with per-IP limits' },
+          'Fastify': { desc: '@fastify/rate-limit on auth routes with per-IP limits' },
+          'Django': { desc: 'Django REST framework throttle classes on auth views' },
+          'FastAPI': { desc: 'slowapi or custom middleware rate limiting on auth endpoints' },
+          'Laravel': { desc: 'Laravel throttle middleware on auth routes' },
+          'Next.js': { desc: 'Rate limiting middleware (upstash/ratelimit or similar) on API routes' },
+        }
+      },
+      {
+        id: 'cert-pinning', effort: 'project', mitre: ['T1557','T1040'], weight: 2,
+        name: 'Certificate pinning / validation',
+        desc: 'Client apps validate server certificates to prevent man-in-the-middle attacks',
+        stackVariants: {
+          'React Native': { desc: 'React Native app uses TrustKit or react-native-ssl-pinning to validate server certificates' },
+          'Expo': { desc: 'Expo app validates server certificates via custom native module or expo-cert-pinning' },
+          'Flutter': { desc: 'Flutter app uses SecurityContext with pinned certificates for HTTP client' },
+          'Swift/iOS': { desc: 'iOS app uses URLSessionDelegate with pinned certificates' },
+          'Kotlin/Android': { desc: 'Android app uses Network Security Config with certificate pinning' },
+          'React': { name: 'Subresource integrity', desc: 'CDN scripts include integrity hashes; CSP restricts script sources' },
+          'Next.js': { name: 'Subresource integrity', desc: 'Next.js config enables SRI for scripts; CSP headers restrict sources' },
+        }
+      },
+      {
+        id: 'security-headers', effort: 'quick', mitre: ['T1189','T1059.007'], weight: 2,
+        name: 'Security headers configured',
+        desc: 'HSTS, CSP, X-Frame-Options, X-Content-Type-Options on all responses',
+        stackVariants: {
+          'NestJS': { desc: 'Helmet middleware configured on NestJS app with strict CSP' },
+          'Express': { desc: 'Helmet middleware configured with strict CSP and all security headers' },
+          'Next.js': { desc: 'next.config.js security headers (HSTS, CSP, X-Frame-Options) configured' },
+          'Vercel': { desc: 'vercel.json headers configuration with HSTS, CSP, X-Frame-Options' },
+          'Cloudflare': { desc: 'Cloudflare Transform Rules for security headers on all responses' },
+        }
+      },
+      {
+        id: 'error-handling', effort: 'quick', mitre: ['T1082','T1592'], weight: 2,
+        name: 'No stack traces in production',
+        desc: 'API returns generic error messages — no internal paths, query details, or stack traces leak',
+        stackVariants: {}
+      },
+    ]
+  },
+  {
+    id: 'cloud',
+    name: 'Cloud Infrastructure',
+    icon: '\u2601\uFE0F',
+    iconBg: '#fff7ed',
+    desc: 'Security of your hosting, networking, and managed services',
+    longDesc: 'Your infrastructure hosts the API, database, cache, and static assets. These controls protect the infrastructure layer from misconfiguration and external attack.',
+    controls: [
+      {
+        id: 'network-seg', effort: 'sprint', mitre: ['T1046','T1021'], weight: 4,
+        name: 'Network segmentation',
+        desc: 'Database and cache in private subnets — not publicly accessible, only reachable from API layer',
+        stackVariants: {
+          'AWS': { desc: 'RDS/ElastiCache in private VPC subnets, security groups restrict to API layer only' },
+          'Azure': { desc: 'Azure Database/Redis in VNet, NSGs restrict access to API subnet only' },
+          'GCP': { desc: 'Cloud SQL/Memorystore in VPC, firewall rules restrict to API instances only' },
+          'DigitalOcean': { desc: 'Managed databases in VPC with trusted sources configured, no public access' },
+          'Vercel': { desc: 'Database connections use Vercel secure compute or connection pooling with IP allowlisting' },
+        }
+      },
+      {
+        id: 'cloud-logging', effort: 'quick', mitre: ['T1562.008','T1070'], weight: 4,
+        name: 'Cloud audit logging enabled',
+        desc: 'All API calls and configuration changes are logged and retained',
+        stackVariants: {
+          'AWS': { desc: 'AWS CloudTrail enabled for all regions, logs shipped to S3 with lifecycle retention' },
+          'Azure': { desc: 'Azure Activity Log and Diagnostic Settings enabled, exported to Log Analytics' },
+          'GCP': { desc: 'Cloud Audit Logs enabled for all services, exported to Cloud Logging' },
+        }
+      },
+      {
+        id: 'iam-review', effort: 'sprint', mitre: ['T1078','T1098'], weight: 3,
+        name: 'IAM permissions reviewed quarterly',
+        desc: 'Remove stale users, reduce over-privileged roles, audit service accounts',
+        stackVariants: {}
+      },
+      {
+        id: 'patching', effort: 'sprint', mitre: ['T1190','T1068'], weight: 3,
+        name: 'Automated OS/container patching',
+        desc: 'Managed services or automated patching for all running instances',
+        stackVariants: {
+          'Docker': { desc: 'Base images updated regularly, Trivy/Snyk scanning container images in CI' },
+          'Kubernetes': { desc: 'Kubernetes nodes auto-updated, pod images scanned and rebuilt on base image updates' },
+          'AWS': { desc: 'Systems Manager Patch Manager or managed services handling OS updates' },
+          'Azure': { desc: 'Azure Update Management or managed services handling OS/runtime patches' },
+        }
+      },
+      {
+        id: 'waf', effort: 'project', mitre: ['T1190','T1499'], weight: 3,
+        name: 'WAF on public endpoints',
+        desc: 'Web application firewall filtering malicious requests before they reach the API',
+        stackVariants: {
+          'AWS': { desc: 'AWS WAF on ALB/CloudFront filtering OWASP top 10 attack patterns' },
+          'Azure': { desc: 'Azure Front Door WAF or Application Gateway WAF in prevention mode' },
+          'GCP': { desc: 'Cloud Armor policies on load balancer filtering common attack patterns' },
+          'Cloudflare': { desc: 'Cloudflare WAF rules enabled with OWASP Core Rule Set' },
+          'Vercel': { desc: 'Vercel Firewall rules with rate limiting and bot protection' },
+        }
+      },
+      {
+        id: 'infra-as-code', effort: 'project', mitre: ['T1578','T1098'], weight: 2,
+        name: 'Infrastructure as Code',
+        desc: 'All cloud resources defined in code — no manual console changes, changes reviewed in PR',
+        stackVariants: {
+          'Terraform': { desc: 'All infrastructure in Terraform with state locking, plan review in PRs' },
+          'AWS': { desc: 'CloudFormation or CDK defining all AWS resources, reviewed in PRs' },
+          'Azure': { desc: 'Bicep or ARM templates defining all Azure resources, reviewed in PRs' },
+          'GCP': { desc: 'Terraform or Deployment Manager defining all GCP resources, reviewed in PRs' },
+        }
+      },
+    ]
+  },
+  {
+    id: 'supply',
+    name: 'Supply Chain & CI/CD',
+    icon: '\uD83D\uDD17',
+    iconBg: '#fef3c7',
+    desc: 'Security of your build pipeline, dependencies, and deployment process',
+    longDesc: 'You ship code through CI/CD pipelines, use open-source packages, and deploy to production. A compromised dependency or pipeline can inject malicious code into every app you build.',
+    controls: [
+      {
+        id: 'dep-audit', effort: 'quick', mitre: ['T1195.001','T1195.002'], weight: 4,
+        name: 'Dependency vulnerability scanning',
+        desc: 'Automated scanning in CI — blocking PRs with critical vulnerabilities',
+        stackVariants: {
+          'GitHub Actions': { desc: 'Dependabot alerts + npm/yarn/pnpm audit in GitHub Actions, blocking PRs with criticals' },
+          'GitLab CI': { desc: 'GitLab Dependency Scanning in CI pipeline, blocking MRs with critical vulns' },
+          'Azure DevOps': { desc: 'WhiteSource/Mend or Snyk integrated in Azure Pipelines' },
+        }
+      },
+      {
+        id: 'lockfile', effort: 'quick', mitre: ['T1195.001'], weight: 3,
+        name: 'Lockfiles committed and enforced',
+        desc: 'Package lockfile committed, CI uses frozen install to prevent supply chain drift',
+        stackVariants: {}
+      },
+      {
+        id: 'branch-protection', effort: 'quick', mitre: ['T1195.002','T1059'], weight: 3,
+        name: 'Branch protection rules',
+        desc: 'Protected branches require PR reviews, status checks pass, no force-push',
+        stackVariants: {
+          'GitHub Actions': { desc: 'GitHub branch protection: require reviews, status checks, no force-push on main' },
+          'GitLab CI': { desc: 'GitLab protected branches: require MR approvals, pipelines must pass' },
+          'Bitbucket Pipelines': { desc: 'Bitbucket branch permissions: require PR reviews, builds must pass' },
+          'Azure DevOps': { desc: 'Azure Repos branch policies: require reviewers, build validation, no direct push' },
+        }
+      },
+      {
+        id: 'signed-commits', effort: 'sprint', mitre: ['T1195.002'], weight: 2,
+        name: 'Signed commits or verified authors',
+        desc: 'Commits to protected branches must come from verified team members',
+        stackVariants: {}
+      },
+      {
+        id: 'ci-secrets', effort: 'sprint', mitre: ['T1552','T1078'], weight: 3,
+        name: 'CI secrets scoped and rotated',
+        desc: 'CI/CD secrets are environment-scoped, not org-wide, and rotated regularly',
+        stackVariants: {
+          'GitHub Actions': { desc: 'GitHub Actions secrets are environment-scoped, not org-wide, rotated quarterly' },
+          'GitLab CI': { desc: 'GitLab CI variables are project-scoped and masked, rotated regularly' },
+          'Azure DevOps': { desc: 'Azure Pipelines variable groups are scoped to environments, linked to Key Vault' },
+        }
+      },
+      {
+        id: 'ota-signing', effort: 'sprint', mitre: ['T1195.002','T1059'], weight: 3,
+        name: 'Signed deployments / OTA updates',
+        desc: 'Deployed artifacts are signed — compromised builds cannot be pushed to end users',
+        stackVariants: {
+          'Expo': { desc: 'Expo EAS Update code signing enabled — OTA updates are verified before applying' },
+          'React Native': { desc: 'CodePush or custom OTA updates are code-signed before deployment' },
+          'Flutter': { desc: 'App bundles are signed with release keys, OTA updates (Shorebird) are signed' },
+          'Docker': { desc: 'Docker images signed with DCT (Docker Content Trust) or cosign' },
+          'Kubernetes': { desc: 'Admission controller verifies image signatures before deployment (cosign + Kyverno/OPA)' },
+          'Vercel': { desc: 'Deployments tied to git commits with immutable URLs — rollback via deployment history' },
+          'Netlify': { desc: 'Deployments tied to git commits with immutable deploy URLs' },
+        }
+      },
+    ]
+  },
+  {
+    id: 'incident',
+    name: 'Incident Readiness',
+    icon: '\uD83D\uDEA8',
+    iconBg: '#ffe4e6',
+    desc: 'Your ability to detect, respond to, and recover from a security incident',
+    longDesc: 'When (not if) something goes wrong, these controls determine whether you detect it in minutes or months, and whether recovery takes hours or weeks.',
+    controls: [
+      {
+        id: 'centralized-logs', effort: 'sprint', mitre: ['T1070','T1562'], weight: 4,
+        name: 'Centralized logging',
+        desc: 'API logs, cloud audit logs, and auth events flowing to one searchable location',
+        stackVariants: {
+          'AWS': { desc: 'CloudWatch Logs + CloudTrail aggregated, searchable via CloudWatch Insights or OpenSearch' },
+          'Azure': { desc: 'Azure Monitor + Log Analytics workspace aggregating all diagnostic logs' },
+          'GCP': { desc: 'Cloud Logging aggregating all service logs, queryable via Logs Explorer' },
+        }
+      },
+      {
+        id: 'alerting', effort: 'sprint', mitre: ['T1078','T1136','T1098'], weight: 4,
+        name: 'Security alerting configured',
+        desc: 'Alerts on failed logins, privilege changes, unusual API patterns, new admin accounts',
+        stackVariants: {}
+      },
+      {
+        id: 'incident-plan', effort: 'sprint', mitre: ['T1486','T1485'], weight: 3,
+        name: 'Incident response plan documented',
+        desc: 'Written runbook: who to contact, how to isolate, how to communicate to stakeholders',
+        stackVariants: {}
+      },
+      {
+        id: 'contact-list', effort: 'quick', mitre: ['T1486'], weight: 2,
+        name: 'Security contact list maintained',
+        desc: 'Up-to-date list of who handles incidents, including cloud provider support contacts',
+        stackVariants: {}
+      },
+      {
+        id: 'breach-drill', effort: 'project', mitre: ['T1486','T1531'], weight: 2,
+        name: 'Annual breach simulation',
+        desc: 'Tabletop exercise: walk through a ransomware or data breach scenario with the team',
+        stackVariants: {}
+      },
+      {
+        id: 'client-notify', effort: 'sprint', mitre: ['T1486','T1485','T1531'], weight: 2,
+        name: 'Stakeholder notification process',
+        desc: 'Documented process for notifying affected parties within regulatory timeframes',
+        stackVariants: {}
+      },
+    ]
+  }
+];
+
+const EFFORT_LABELS = { quick: 'Quick Win', sprint: '1 Sprint', project: 'Project' };
+const STATUS_CONFIG = {
+  covered: { label: 'Covered', color: 'var(--green)', bg: 'var(--green-bg)', border: 'var(--green-border)' },
+  partial: { label: 'Partial', color: 'var(--yellow)', bg: 'var(--yellow-bg)', border: 'var(--yellow-border)' },
+  gap: { label: 'Gap', color: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)' }
+};
+
+/* ═══════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════ */
+
+const state = {
+  active: new Set(),
+  openCategories: new Set(),
+  selectedTechs: new Set(),
+  activePreset: null,
+  configCollapsed: false
+};
+
+/* ═══════════════════════════════════════════════════
+   HELPERS
+   ═══════════════════════════════════════════════════ */
+
+function el(tag, attrs, children) {
+  const e = document.createElement(tag);
+  if (attrs) Object.entries(attrs).forEach(([k,v]) => {
+    if (k === 'className') e.className = v;
+    else if (k.startsWith('on')) e[k] = v;
+    else if (k === 'style' && typeof v === 'string') e.setAttribute('style', v);
+    else e.setAttribute(k, v);
+  });
+  if (children != null) {
+    if (typeof children === 'string') e.textContent = children;
+    else if (Array.isArray(children)) children.forEach(c => { if (c) e.appendChild(c); });
+    else e.appendChild(children);
+  }
+  return e;
+}
+
+/** Resolve a control's name/desc based on current stack selection */
+function resolveControl(ctrl) {
+  let name = ctrl.name;
+  let desc = ctrl.desc;
+  if (ctrl.stackVariants) {
+    for (const tech of state.selectedTechs) {
+      if (ctrl.stackVariants[tech]) {
+        if (ctrl.stackVariants[tech].name) name = ctrl.stackVariants[tech].name;
+        if (ctrl.stackVariants[tech].desc) desc = ctrl.stackVariants[tech].desc;
+        break; // Use first matching tech
+      }
+    }
+  }
+  return { ...ctrl, name, desc };
+}
+
+function getStackDescription() {
+  const techs = Array.from(state.selectedTechs);
+  if (techs.length === 0) return 'No stack configured yet';
+  return techs.join(', ');
+}
+
+/* ═══════════════════════════════════════════════════
+   SCORING
+   ═══════════════════════════════════════════════════ */
+
+function getCategoryScore(cat) {
+  const totalWeight = cat.controls.reduce((sum, c) => sum + c.weight, 0);
+  const activeWeight = cat.controls.filter(c => state.active.has(c.id)).reduce((sum, c) => sum + c.weight, 0);
+  return totalWeight > 0 ? Math.round((activeWeight / totalWeight) * 100) : 0;
+}
+
+function getCategoryStatus(score) {
+  if (score >= 75) return 'covered';
+  if (score >= 40) return 'partial';
+  return 'gap';
+}
+
+function getOverallScore() {
+  const scores = CATEGORIES.map(cat => getCategoryScore(cat));
+  return Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+}
+
+function getGrade(score) {
+  if (score >= 90) return { letter: 'Excellent', color: 'var(--green)', bg: 'var(--green-bg)' };
+  if (score >= 75) return { letter: 'Good', color: 'var(--green)', bg: 'var(--green-bg)' };
+  if (score >= 60) return { letter: 'Fair', color: 'var(--yellow)', bg: 'var(--yellow-bg)' };
+  if (score >= 40) return { letter: 'Needs Work', color: 'var(--yellow)', bg: 'var(--yellow-bg)' };
+  return { letter: 'At Risk', color: 'var(--red)', bg: 'var(--red-bg)' };
+}
+
+/* ═══════════════════════════════════════════════════
+   STACK CONFIGURATOR
+   ═══════════════════════════════════════════════════ */
+
+function renderStackConfig() {
+  // Presets
+  const presetsRow = document.getElementById('presetsRow');
+  presetsRow.replaceChildren();
+  PRESETS.forEach(preset => {
+    const btn = el('button', {
+      className: 'preset-btn' + (state.activePreset === preset.id ? ' active' : ''),
+      onclick: () => applyPreset(preset)
+    }, preset.label);
+    presetsRow.appendChild(btn);
+  });
+
+  // Technology options
+  const catEl = document.getElementById('stackCategoriesEl');
+  catEl.replaceChildren();
+  STACK_CATEGORIES.forEach(cat => {
+    const group = el('div', { className: 'stack-cat-group' });
+    group.appendChild(el('h3', null, cat.label));
+    const opts = el('div', { className: 'stack-options' });
+    cat.options.forEach(tech => {
+      const btn = el('button', {
+        className: 'stack-option' + (state.selectedTechs.has(tech) ? ' selected' : ''),
+        onclick: () => toggleTech(tech)
+      }, tech);
+      opts.appendChild(btn);
+    });
+    group.appendChild(opts);
+    catEl.appendChild(group);
+  });
+
+  // Also render any custom techs that aren't in predefined options
+  const allPredefined = new Set(STACK_CATEGORIES.flatMap(c => c.options));
+  const customTechs = Array.from(state.selectedTechs).filter(t => !allPredefined.has(t));
+  if (customTechs.length > 0) {
+    const group = el('div', { className: 'stack-cat-group' });
+    group.appendChild(el('h3', null, 'Custom'));
+    const opts = el('div', { className: 'stack-options' });
+    customTechs.forEach(tech => {
+      const btn = el('button', {
+        className: 'stack-option selected',
+        onclick: () => toggleTech(tech)
+      }, tech);
+      opts.appendChild(btn);
+    });
+    group.appendChild(opts);
+    catEl.appendChild(group);
+  }
+
+  // Header stack tags
+  renderHeaderTags();
+}
+
+function renderHeaderTags() {
+  const container = document.getElementById('headerStackTags');
+  container.replaceChildren();
+  if (state.selectedTechs.size === 0) {
+    container.appendChild(el('span', { className: 'stack-tag' }, 'No stack configured'));
+    return;
+  }
+  state.selectedTechs.forEach(tech => {
+    container.appendChild(el('span', { className: 'stack-tag' }, tech));
+  });
+}
+
+function applyPreset(preset) {
+  state.activePreset = preset.id;
+  state.selectedTechs = new Set(preset.techs);
+  renderStackConfig();
+  renderAll();
+}
+
+function toggleTech(tech) {
+  state.activePreset = null; // Deselect preset when manually toggling
+  if (state.selectedTechs.has(tech)) state.selectedTechs.delete(tech);
+  else state.selectedTechs.add(tech);
+  renderStackConfig();
+  renderAll();
+}
+
+function addCustomTech() {
+  const input = document.getElementById('customTechInput');
+  const val = input.value.trim();
+  if (val && !state.selectedTechs.has(val)) {
+    state.activePreset = null;
+    state.selectedTechs.add(val);
+    input.value = '';
+    renderStackConfig();
+    renderAll();
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDERING
+   ═══════════════════════════════════════════════════ */
+
+function renderScoreCard() {
+  const score = getOverallScore();
+  const grade = getGrade(score);
+  const gaps = CATEGORIES.filter(cat => getCategoryStatus(getCategoryScore(cat)) === 'gap').length;
+  const covered = CATEGORIES.filter(cat => getCategoryStatus(getCategoryScore(cat)) === 'covered').length;
+
+  document.getElementById('scoreRing').style.setProperty('--score-pct', score + '%');
+  document.getElementById('scoreNumber').textContent = score;
+
+  const gradeEl = document.getElementById('scoreGrade');
+  gradeEl.textContent = grade.letter;
+  gradeEl.style.color = grade.color;
+  gradeEl.style.background = grade.bg;
+
+  let summaryText = covered + ' of 6 categories covered.';
+  if (gaps > 0) summaryText += ' ' + gaps + ' critical gap' + (gaps > 1 ? 's' : '') + ' need attention.';
+  document.getElementById('scoreSummary').textContent = summaryText;
+}
+
+function renderOverview() {
+  const container = document.getElementById('overviewRight');
+  container.replaceChildren();
+
+  CATEGORIES.forEach(cat => {
+    const score = getCategoryScore(cat);
+    const status = getCategoryStatus(score);
+    const config = STATUS_CONFIG[status];
+
+    const row = el('div', { className: 'category-summary-row', onclick: () => scrollToCategory(cat.id) });
+    const nameEl = el('div', { className: 'cat-name' });
+    nameEl.appendChild(el('span', { className: 'cat-icon' }, cat.icon));
+    nameEl.appendChild(document.createTextNode(cat.name));
+    row.appendChild(nameEl);
+
+    const track = el('div', { className: 'progress-track' });
+    const fill = el('div', { className: 'progress-fill', style: 'width:' + score + '%; background:' + config.color });
+    track.appendChild(fill);
+    row.appendChild(track);
+
+    const statusEl = el('div', { className: 'cat-status', style: 'color:' + config.color }, config.label);
+    row.appendChild(statusEl);
+
+    container.appendChild(row);
+  });
+}
+
+function scrollToCategory(catId) {
+  state.openCategories.add(catId);
+  renderCategories();
+  document.getElementById('cat-' + catId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderCategories() {
+  const container = document.getElementById('categoriesContainer');
+  container.replaceChildren();
+
+  CATEGORIES.forEach(cat => {
+    const score = getCategoryScore(cat);
+    const status = getCategoryStatus(score);
+    const config = STATUS_CONFIG[status];
+    const isOpen = state.openCategories.has(cat.id);
+
+    const card = el('div', { className: 'category-card' + (isOpen ? ' open' : ''), id: 'cat-' + cat.id });
+
+    // Header
+    const header = el('div', { className: 'category-header', onclick: () => {
+      if (state.openCategories.has(cat.id)) state.openCategories.delete(cat.id);
+      else state.openCategories.add(cat.id);
+      renderCategories();
+    }});
+    const headerLeft = el('div', { className: 'category-header-left' });
+    headerLeft.appendChild(el('div', { className: 'category-icon', style: 'background:' + cat.iconBg }, cat.icon));
+    const titleWrap = el('div');
+    titleWrap.appendChild(el('div', { className: 'category-title' }, cat.name));
+    titleWrap.appendChild(el('div', { className: 'category-desc' }, cat.desc));
+    headerLeft.appendChild(titleWrap);
+    header.appendChild(headerLeft);
+
+    const headerRight = el('div', { className: 'category-header-right' });
+    headerRight.appendChild(el('div', {
+      className: 'cat-score-pill',
+      style: 'color:' + config.color + ';background:' + config.bg + ';border:1px solid ' + config.border
+    }, score + '% ' + config.label));
+    headerRight.appendChild(el('span', { className: 'expand-arrow' }, '\u25BC'));
+    header.appendChild(headerRight);
+    card.appendChild(header);
+
+    // Body
+    const body = el('div', { className: 'category-body' });
+    body.appendChild(el('div', { className: 'category-body-desc' }, cat.longDesc));
+
+    const grid = el('div', { className: 'controls-grid' });
+    cat.controls.forEach(ctrl => {
+      const resolved = resolveControl(ctrl);
+      const isActive = state.active.has(ctrl.id);
+      const item = el('div', {
+        className: 'control-item' + (isActive ? ' active' : ''),
+        onclick: () => { toggleControl(ctrl.id); }
+      });
+      item.appendChild(el('div', { className: 'control-check' }, '\u2713'));
+      const info = el('div', { className: 'control-info' });
+      info.appendChild(el('div', { className: 'control-name' }, resolved.name));
+      info.appendChild(el('div', { className: 'control-desc' }, resolved.desc));
+      info.appendChild(el('span', { className: 'control-effort effort-' + ctrl.effort }, EFFORT_LABELS[ctrl.effort]));
+      info.appendChild(el('div', { className: 'mitre-ref' }, 'MITRE: ' + ctrl.mitre.join(', ')));
+      item.appendChild(info);
+      grid.appendChild(item);
+    });
+    body.appendChild(grid);
+    card.appendChild(body);
+    container.appendChild(card);
+  });
+}
+
+function toggleControl(id) {
+  if (state.active.has(id)) state.active.delete(id);
+  else state.active.add(id);
+  renderAll();
+}
+
+function renderActions() {
+  const container = document.getElementById('actionsContainer');
+  container.replaceChildren();
+
+  const gaps = [];
+  CATEGORIES.forEach(cat => {
+    cat.controls.forEach(ctrl => {
+      if (!state.active.has(ctrl.id)) {
+        const resolved = resolveControl(ctrl);
+        gaps.push({ ...resolved, effort: ctrl.effort, weight: ctrl.weight, catName: cat.name, catIcon: cat.icon });
+      }
+    });
+  });
+
+  if (gaps.length === 0) {
+    const empty = el('div', { className: 'no-actions' });
+    empty.appendChild(el('div', { className: 'na-icon' }, '\u2705'));
+    empty.appendChild(el('div', null, 'All controls are active. Your security posture is excellent.'));
+    container.appendChild(empty);
+    return;
+  }
+
+  const effortOrder = { quick: 0, sprint: 1, project: 2 };
+  gaps.sort((a, b) => b.weight - a.weight || effortOrder[a.effort] - effortOrder[b.effort]);
+
+  const quickWins = gaps.filter(g => g.effort === 'quick');
+  const sprints = gaps.filter(g => g.effort === 'sprint');
+  const projects = gaps.filter(g => g.effort === 'project');
+
+  function renderGroup(label, color, items) {
+    if (items.length === 0) return;
+    const labelEl = el('div', { className: 'action-group-label', style: 'color:' + color });
+    labelEl.appendChild(el('span', { className: 'ag-dot', style: 'background:' + color }));
+    labelEl.appendChild(document.createTextNode(label + ' (' + items.length + ')'));
+    container.appendChild(labelEl);
+    const list = el('div', { className: 'action-list' });
+    items.forEach(item => {
+      const row = el('div', { className: 'action-item', style: 'background:' + (color === 'var(--green)' ? 'var(--green-bg)' : color === 'var(--yellow)' ? 'var(--yellow-bg)' : 'var(--red-bg)') });
+      row.appendChild(el('span', { className: 'action-cat' }, item.catIcon + ' ' + item.catName));
+      const text = el('span');
+      text.appendChild(el('strong', null, item.name));
+      text.appendChild(document.createTextNode(' \u2014 ' + item.desc));
+      row.appendChild(text);
+      list.appendChild(row);
+    });
+    container.appendChild(list);
+  }
+
+  renderGroup('Quick Wins \u2014 do this week', 'var(--green)', quickWins);
+  renderGroup('Sprint Work \u2014 plan for next sprint', 'var(--yellow)', sprints);
+  renderGroup('Projects \u2014 schedule this quarter', 'var(--red)', projects);
+}
+
+function renderAll() {
+  renderScoreCard();
+  renderOverview();
+  renderCategories();
+  renderActions();
+}
+
+/* ═══════════════════════════════════════════════════
+   EXPORT
+   ═══════════════════════════════════════════════════ */
+
+function buildExecSummary() {
+  const score = getOverallScore();
+  const grade = getGrade(score);
+  let text = 'SECURITY POSTURE SUMMARY\n';
+  text += '========================\n\n';
+  text += 'Overall Score: ' + score + '/100 (' + grade.letter + ')\n';
+  text += 'Stack: ' + getStackDescription() + '\n\n';
+
+  CATEGORIES.forEach(cat => {
+    const catScore = getCategoryScore(cat);
+    const status = getCategoryStatus(catScore);
+    text += cat.icon + ' ' + cat.name + ': ' + catScore + '% (' + STATUS_CONFIG[status].label.toUpperCase() + ')\n';
+    const active = cat.controls.filter(c => state.active.has(c.id)).map(c => resolveControl(c));
+    const missing = cat.controls.filter(c => !state.active.has(c.id)).map(c => resolveControl(c));
+    if (active.length > 0) text += '   Active: ' + active.map(c => c.name).join(', ') + '\n';
+    if (missing.length > 0) text += '   Gaps:   ' + missing.map(c => c.name).join(', ') + '\n';
+    text += '\n';
+  });
+
+  const gaps = [];
+  CATEGORIES.forEach(cat => cat.controls.forEach(ctrl => {
+    if (!state.active.has(ctrl.id)) gaps.push({ ...resolveControl(ctrl), effort: ctrl.effort, weight: ctrl.weight, catName: cat.name });
+  }));
+  gaps.sort((a, b) => b.weight - a.weight);
+
+  if (gaps.length > 0) {
+    text += 'TOP PRIORITY ACTIONS\n';
+    text += '--------------------\n';
+    gaps.slice(0, 5).forEach((g, i) => {
+      text += (i + 1) + '. [' + EFFORT_LABELS[g.effort].toUpperCase() + '] ' + g.name + ' (' + g.catName + ')\n';
+      text += '   ' + g.desc + '\n';
+    });
+  }
+
+  return text;
+}
+
+function buildPrompt() {
+  const score = getOverallScore();
+  const stackDesc = getStackDescription();
+  let text = 'We are a development team using the following stack: ' + stackDesc + '.\n\n';
+  text += 'Our current security posture score is ' + score + '/100.\n\n';
+
+  const gaps = [];
+  CATEGORIES.forEach(cat => {
+    const catScore = getCategoryScore(cat);
+    if (catScore < 100) {
+      const missing = cat.controls.filter(c => !state.active.has(c.id)).map(c => resolveControl(c));
+      text += cat.name + ' (' + catScore + '% covered) \u2014 gaps:\n';
+      missing.forEach(c => {
+        text += '- ' + c.name + ' (MITRE: ' + c.mitre.join(', ') + ')\n';
+        gaps.push(c);
+      });
+      text += '\n';
+    }
+  });
+
+  text += 'Please provide:\n';
+  text += '1. Which gaps pose the highest risk to our users and business\n';
+  text += '2. A prioritised remediation roadmap (quick wins first)\n';
+  text += '3. Specific implementation guidance for our stack (' + stackDesc + ')\n';
+  text += '4. Any critical gaps we may be missing that are common in our type of environment\n';
+
+  return text;
+}
+
+function copyToClipboard(text, btnId) {
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById(btnId);
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════ */
+
+document.getElementById('exportSummaryBtn').addEventListener('click', () => copyToClipboard(buildExecSummary(), 'exportSummaryBtn'));
+document.getElementById('exportPromptBtn').addEventListener('click', () => copyToClipboard(buildPrompt(), 'exportPromptBtn'));
+
+document.getElementById('configToggle').addEventListener('click', () => {
+  const el = document.getElementById('stackConfig');
+  el.classList.toggle('stack-config-collapsed');
+  document.getElementById('configToggle').textContent = el.classList.contains('stack-config-collapsed') ? 'Expand' : 'Collapse';
+});
+
+document.getElementById('customTechAdd').addEventListener('click', addCustomTech);
+document.getElementById('customTechInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addCustomTech();
+});
+
+// Start with no preset selected — user picks their stack
+renderStackConfig();
+renderAll();
+</script>
+</body>
+</html>
